@@ -1,0 +1,24 @@
+# Production overrides for docker-compose.yml
+version: '3.8'
+
+services:
+  frontend:
+    environment:
+      - NODE_ENV=production
+    command: npm start
+
+  api-gateway:
+    environment:
+      - ENVIRONMENT=production
+      - LOG_LEVEL=WARNING
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --workers 4
+
+  postgres:
+    environment:
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # Remove init scripts in production
+
+  redis:
+    command: redis-server /etc/redis/redis.conf --requirepass ${REDIS_PASSWORD}
